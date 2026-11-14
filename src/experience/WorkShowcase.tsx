@@ -1,103 +1,72 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredProjects } from "@/data/projects";
-import { conversationHref } from "@/data/site";
+import { publishedProjects } from "@/data/projects";
+import { categories } from "@/data/categories";
+import { copy, conversationHref } from "@/data/site";
 
 export function WorkShowcase() {
   return (
     <section id="work" className="work-section" aria-labelledby="work-heading">
       <div className="section-kicker">
-        <span className="mono">01 / Selected work</span>
-        <span className="mono">
-          Considered, from first thought to final detail.
-        </span>
+        <span className="mono">{copy.work.kicker}</span><span className="mono">{copy.work.aside}</span>
       </div>
       <div className="work-title-row">
-        <h2 id="work-heading">
-          Made with
-          <br />
-          <span className="serifless-italic">a point of view.</span>
-        </h2>
-        <span className="work-punctuation" aria-hidden="true">
-          [w]
-        </span>
+        <h2 id="work-heading">{copy.work.heading[0]}<br /><span className="serifless-italic">{copy.work.heading[1]}</span></h2>
+        <span className="work-punctuation" aria-hidden="true">[w]</span>
       </div>
-      {featuredProjects.length ? (
-        <div className="project-sequence">
-          {featuredProjects.map((project, index) => (
-            <article
-              className="portfolio-project"
-              id={`work-${project.slug}`}
-              key={project.id}
-            >
-              <Link
-                className="portfolio-image"
-                href={`/work/${project.slug}`}
-                data-reactive
-                aria-label={`Explore ${project.title}`}
-              >
-                <div data-motion-target>
-                  <Image
-                    src={project.coverImage.src}
-                    alt={project.coverImage.alt}
-                    width={project.coverImage.width}
-                    height={project.coverImage.height}
-                    sizes="(max-width: 900px) 92vw, 88vw"
-                  />
-                </div>
-                <span className="project-open mono">Explore project ↗</span>
-              </Link>
-              <div className="portfolio-caption">
-                <span className="mono">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <Link href={`/work/${project.slug}`}>
-                    <h3>{project.title}</h3>
-                  </Link>
-                  <p>
-                    {project.industry} / {project.year}
-                  </p>
-                </div>
-                <span className="mono">{project.services.join(" / ")}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
+      <nav className="category-nav" aria-label={copy.work.categoryNav}>
+        {categories.map((category) => <a key={category.id} href={`#category-${category.id}`}>{category.label}<span aria-hidden="true">↓</span></a>)}
+      </nav>
+      {publishedProjects.length === 0 && (
         <div className="work-in-progress" data-reactive>
-          <span className="work-watermark" aria-hidden="true">
-            IN PROGRESS
-          </span>
+          <span className="work-watermark" aria-hidden="true">{copy.work.empty.watermark}</span>
           <div className="work-proof" data-motion-target>
-            <div className="proof-top mono">
-              <span>Portfolio / In preparation</span>
-              <span>●</span>
-            </div>
-            <span className="proof-title">
-              Good work.
-              <br />
-              No shortcuts.
-            </span>
+            <div className="proof-top mono"><span>{copy.work.empty.label}</span><span aria-hidden="true">●</span></div>
+            <span className="proof-title">{copy.work.empty.title[0]}<br />{copy.work.empty.title[1]}</span>
             <div className="proof-bottom">
-              <p>
-                Our first project stories are being prepared.
-                <br />
-                We’ll publish the work when it’s ready.
-              </p>
-              <span className="mono">Built. Then shared.</span>
+              <p>{copy.work.empty.message}<br />{copy.work.empty.detail}</p>
+              <span className="mono">{copy.work.empty.signature}</span>
             </div>
           </div>
           <div className="work-empty-caption">
-            <span className="mono">
-              Real projects. The full story. Coming in time.
-            </span>
-            <a href={conversationHref()} className="text-link">
-              Have a project in mind? <span aria-hidden="true">↗</span>
-            </a>
+            <span className="mono">{copy.work.empty.caption}</span>
+            <a href={conversationHref()} className="text-link">{copy.work.empty.contact}<span aria-hidden="true">↗</span></a>
           </div>
         </div>
       )}
+      <div className="project-categories">
+        {categories.map((category) => {
+          const projects = publishedProjects.filter((project) => project.category === category.id);
+          return (
+            <section className="project-category" key={category.id} aria-labelledby={`category-${category.id}`}>
+              <h3 id={`category-${category.id}`} tabIndex={-1} className="category-heading">{category.label}</h3>
+              {projects.length === 0 ? <p className="category-empty">{copy.work.categoryEmpty}</p> : (
+                <div className="project-sequence">
+                  {projects.map((project) => (
+                    <article className="portfolio-project" id={`work-${project.slug}`} key={project.slug}>
+                      <Link className="portfolio-image" href={`/work/${project.slug}`} data-reactive aria-label={`${copy.work.explore}: ${project.title}`}>
+                        <div data-motion-target>
+                          <Image src={project.coverImage.src} alt={project.coverImage.alt} width={project.coverImage.width} height={project.coverImage.height} sizes="(max-width: 900px) 92vw, 88vw" />
+                        </div>
+                        <span className="project-open mono">{copy.work.explore} ↗</span>
+                      </Link>
+                      <div className="portfolio-caption">
+                        <span className="mono" aria-hidden="true">↗</span>
+                        <div>
+                          <Link href={`/work/${project.slug}`}><h4>{project.title}</h4></Link>
+                          <p>{project.summary}</p>
+                          <p className="mono"><time dateTime={project.publishedAt}>{project.publishedAt}</time></p>
+                        </div>
+                        <span className="mono">{project.technologies.join(" / ")}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </section>
   );
 }

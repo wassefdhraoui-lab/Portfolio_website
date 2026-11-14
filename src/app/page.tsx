@@ -1,5 +1,5 @@
-import { StudioShell } from "@/experience/StudioShell";
-import { StudioPage } from "@/experience/StudioPage";
+import { PortfolioShell } from "@/experience/PortfolioShell";
+import { PortfolioPage } from "@/experience/PortfolioPage";
 import { site } from "@/data/site";
 import { getSiteUrl } from "@/lib/metadata";
 
@@ -13,22 +13,22 @@ export default function Home() {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Organization",
+              "@type": "ProfilePage",
               name: site.name,
               url: siteUrl.href,
               description: site.description,
-              founder: site.founders.map((founder) => ({
+              mainEntity: {
                 "@type": "Person",
-                name: founder.name,
-              })),
-              email: site.founders.map((founder) => founder.email),
+                name: site.owner.name,
+                email: site.owner.email,
+              },
             }).replace(/</g, "\\u003c"),
           }}
         />
       )}
-      <StudioShell>
-        <StudioPage />
-      </StudioShell>
+      <PortfolioShell>
+        <PortfolioPage />
+      </PortfolioShell>
     </>
   );
 }

@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
-export function studioMotion(root: HTMLElement) {
+export function portfolioMotion(root: HTMLElement) {
   const media = gsap.matchMedia();
   let disposed = false;
   let refreshFrame = 0;
@@ -27,7 +27,7 @@ export function studioMotion(root: HTMLElement) {
           scrub: 0.5,
         },
       });
-      gsap.to(".work-watermark", {
+      if (root.querySelector(".work-watermark")) gsap.to(".work-watermark", {
         xPercent: -8,
         ease: "none",
         scrollTrigger: {

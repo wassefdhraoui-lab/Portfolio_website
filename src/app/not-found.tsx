@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Identity } from "@/components/Identity";
 import { Arrow } from "@/components/Arrow";
+import { copy } from "@/data/site";
 
 export default function NotFound() {
   return (
@@ -13,13 +14,13 @@ export default function NotFound() {
       <main className="not-found">
         <span className="mono accent">404 / Page not found</span>
         <h1>
-          Wrong turn.
+          {copy.notFound.heading[0]}
           <br />
-          Right studio.
+          {copy.notFound.heading[1]}
         </h1>
-        <p>That page isn’t here. Let’s get you back to the studio.</p>
+        <p>{copy.notFound.description}</p>
         <Link href="/" className="text-link">
-          Back to the beginning <Arrow />
+          {copy.notFound.back} <Arrow />
         </Link>
       </main>
     </>

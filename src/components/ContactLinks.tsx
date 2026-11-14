@@ -4,19 +4,16 @@ import { Arrow } from "./Arrow";
 export function ContactLinks() {
   return (
     <div className="contact-links">
-      {site.founders.map((founder) => (
         <a
-          key={founder.email}
-          href={`mailto:${founder.email}`}
+          href={`mailto:${site.owner.email}`}
           className="contact-link"
         >
           <span>
-            <span className="contact-name">{founder.name}</span>
-            <span className="contact-email">{founder.email}</span>
+            <span className="contact-name">{site.owner.name}</span>
+            <span className="contact-email">{site.owner.email}</span>
           </span>
           <Arrow diagonal />
         </a>
-      ))}
     </div>
   );
 }

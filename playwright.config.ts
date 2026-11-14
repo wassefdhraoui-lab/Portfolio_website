@@ -11,10 +11,16 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   reporter: "list",
-  webServer: {
+  webServer: [{
     command: "npm run start",
     url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 60_000,
-  },
+    env: { NEXT_TELEMETRY_DISABLED: "1" },
+  }, {
+    command: "node scripts/fixture-server.mjs",
+    url: "http://127.0.0.1:3101",
+    reuseExistingServer: false,
+    timeout: 300_000,
+  }],
 });

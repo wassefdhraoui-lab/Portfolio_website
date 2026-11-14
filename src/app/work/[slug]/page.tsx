@@ -3,18 +3,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  completedProjects,
+  publishedProjects,
   getProject,
   type ProjectImage,
 } from "@/data/projects";
-import { site } from "@/data/site";
+import { site, copy } from "@/data/site";
+import { categoryLabel } from "@/data/categories";
+import { projectLinkLabels } from "@/lib/project-content";
 import { getSiteUrl } from "@/lib/metadata";
 import { Identity } from "@/components/Identity";
 import { Arrow } from "@/components/Arrow";
 import { ContactLinks } from "@/components/ContactLinks";
 
 export function generateStaticParams() {
-  return completedProjects.map((project) => ({ slug: project.slug }));
+  return publishedProjects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({
@@ -47,15 +49,21 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} — ${site.name}`,
+      description: project.summary,
+      images: [project.coverImage.src],
+    },
   };
 }
 
 function CaseImage({
   image,
-  priority = false,
+  preload = false,
 }: {
   image: ProjectImage;
-  priority?: boolean;
+  preload?: boolean;
 }) {
   return (
     <figure
@@ -71,7 +79,7 @@ function CaseImage({
             ? "(max-width: 600px) 90vw, 430px"
             : "(max-width: 1600px) 90vw, 1400px"
         }
-        priority={priority}
+        preload={preload}
       />
       {image.caption && <figcaption>{image.caption}</figcaption>}
     </figure>
@@ -85,100 +93,79 @@ export default async function ProjectPage({
 }) {
   const project = getProject((await params).slug);
   if (!project) notFound();
-  const index = completedProjects.findIndex((item) => item.id === project.id);
+  const index = publishedProjects.findIndex((item) => item.slug === project.slug);
   const nextProject =
-    completedProjects.length > 1
-      ? completedProjects[(index + 1) % completedProjects.length]
+    publishedProjects.length > 1
+      ? publishedProjects[(index + 1) % publishedProjects.length]
       : undefined;
   return (
     <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="document-header">
         <Link href="/">
           <Identity />
         </Link>
         <Link
           className="text-link"
-          href={project.featured ? `/#work-${project.slug}` : "/#intro"}
+          href={`/#work-${project.slug}`}
         >
-          Back to the studio <Arrow />
+          {copy.project.back} <Arrow />
         </Link>
       </header>
-      <main className="case-study">
-        <span className="mono accent">Selected work / {project.industry}</span>
+      <main id="main" className="case-study">
+        <Link className="mono accent" href={`/#category-${project.category}`}>{categoryLabel(project.category)}</Link>
         <h1>{project.title}</h1>
         <p className="case-intro">{project.summary}</p>
         <dl className="case-facts">
           <div>
-            <dt>Client</dt>
-            <dd>{project.client}</dd>
+            <dt>{copy.project.category}</dt>
+            <dd>{categoryLabel(project.category)}</dd>
           </div>
           <div>
-            <dt>Year</dt>
-            <dd>{project.year}</dd>
+            <dt>{copy.project.date}</dt>
+            <dd><time dateTime={project.publishedAt}>{project.publishedAt}</time></dd>
           </div>
-          <div>
-            <dt>What we did</dt>
-            <dd>{project.services.join(" / ")}</dd>
-          </div>
+          {project.technologies.length > 0 && <div>
+            <dt>{copy.project.technologies}</dt>
+            <dd>{project.technologies.join(" / ")}</dd>
+          </div>}
         </dl>
-        <CaseImage image={project.coverImage} priority />
+        <nav className="project-links" aria-label={copy.project.links}>
+          {Object.entries(projectLinkLabels).map(([key, label]) => (
+            <a key={key} className="text-link" href={project.links[key as keyof typeof projectLinkLabels]} target="_blank" rel="noopener noreferrer" aria-describedby="project-link-hint">
+              {label}<Arrow diagonal />
+            </a>
+          ))}
+        </nav>
+        <p className="mono muted project-link-hint" id="project-link-hint">{copy.project.newTab}</p>
+        <CaseImage image={project.coverImage} preload />
         <section className="case-text">
-          <h2>The challenge</h2>
+          <h2>{copy.project.challenge}</h2>
           <p>{project.challenge}</p>
         </section>
         {project.approach && (
           <section className="case-text">
-            <h2>Our approach</h2>
+            <h2>{copy.project.approach}</h2>
             <p>{project.approach}</p>
           </section>
         )}
         <section className="case-text">
-          <h2>The solution</h2>
+          <h2>{copy.project.solution}</h2>
           <p>{project.solution}</p>
         </section>
         {project.gallery.map((image) => (
           <CaseImage key={image.src} image={image} />
         ))}
-        {!!project.results?.length && (
-          <section className="case-text">
-            <h2>The results</h2>
-            <dl className="case-results">
-              {project.results.map((result) => (
-                <div key={result.label}>
-                  <dt>{result.label}</dt>
-                  <dd>
-                    {result.value}
-                    {result.context && <p>{result.context}</p>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-        {project.website && (
-          <p className="case-image">
-            <a
-              className="text-link"
-              href={project.website}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit {project.client}’s website{" "}
-              <span className="mono">(opens in a new tab)</span>
-              <Arrow diagonal />
-            </a>
-          </p>
-        )}
         {nextProject && (
           <Link className="next-project" href={`/work/${nextProject.slug}`}>
-            <span className="mono">Next project / {nextProject.industry}</span>
+            <span className="mono">{copy.project.next} / {categoryLabel(nextProject.category)}</span>
             <h2>
               {nextProject.title} <span aria-hidden="true">↗</span>
             </h2>
           </Link>
         )}
         <section className="case-contact">
-          <h2>Your business. What’s next?</h2>
+          <h2>{copy.project.contact}</h2>
           <ContactLinks />
         </section>
       </main>

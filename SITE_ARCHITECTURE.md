@@ -1,39 +1,29 @@
-# Site architecture
+# Wassef's Portfolio — architecture
 
 ## Routes
 
-- `/`: eight-chapter studio experience; server-rendered content with a client motion boundary.
-- `/work/[slug]`: reusable case study for completed projects only. Unknown and unpublished projects return 404.
-- `/sitemap.xml`, `/robots.txt`: metadata routes; public canonical URLs enabled only when SITE_URL is supplied.
-- `/opengraph-image`: generated social image using centralized studio identity.
+- `/`: server-rendered introduction, category groups, about, and contact with a client motion boundary.
+- `/work/[slug]`: shared page for published entries, including images, explanations, and four required links.
+- `/sitemap.xml`, `/robots.txt`: real-domain metadata when SITE_URL is set.
+- `/opengraph-image`: generated social preview using the central portfolio identity.
+- Unknown and unpublished project slugs return 404.
 
-## Organization
+## Content flow
 
-- `src/data/site.ts`: identity, founders, emails, services, description and contact settings.
-- `src/data/projects.ts`: typed portfolio records, completion/feature filtering and slug lookup.
-- `src/components`: shared identity, arrows, contact links and project presentation.
-- `src/experience`: stage, chapter compositions, chapter navigation, living-line SVG.
-- `src/motion`: responsive controller, timeline tuning and line poses.
-- `src/styles`: design tokens and intentional global/component styling.
-- `src/lib`: site URL validation and reusable metadata helpers.
-- `public/projects/<slug>`: actual project media, with descriptive filenames.
-- `src/app`: App Router layouts, pages, metadata and not-found state.
-- `tests`: browser QA focused on the narrative, navigation, responsive and accessibility behavior.
+`src/data/projects.json` → `parseProjects` in `src/lib/project-content.ts` → `src/data/projects.ts` → homepage, project routes, and sitemap.
 
-## Portfolio contract
+The validator rejects duplicate/unsafe slugs, unknown categories/statuses, invalid dates, missing required publication fields, malformed images, and unsafe URLs. Drafts may be incomplete and are omitted from returned content. The server-side loader checks that published image files exist under `public/projects/<slug>/`. No draft object is passed to a client component.
 
-Project fields: id, slug, title, client, industry, year, summary, services, coverImage, gallery, challenge, approach, solution, optional results, optional website, status and featured. Image records include src, alt, width, height and optional caption/kind (desktop/mobile/detail). Only completed records produce public case-study routes and only completed + featured records enter the home stage. Results are omitted when unavailable. There are no invented sample client records in production data.
+Published projects are ordered by descending publication date, with slug as a stable tie-breaker. Categories are defined in `src/data/categories.ts`. Every published entry appears in its category; there is no separate featured flag. Future dates do not schedule publishing.
 
-Adding completed featured work automatically inserts additional stage positions, preserving a single-project presentation, chapter navigation and scroll timing. Draft and in-progress records stay unpublished. Case studies are readable server components with optimized media and per-project metadata.
+Images and one JSON entry are all that is needed for a new project. Rebuild and redeploy to publish changes. The README provides the authoring contract.
 
-## Motion boundary
+## Presentation
 
-The Experience client shell accepts server-rendered chapter children and a small serializable chapter index. GSAP loads as a client-only enhancement. Motion controller owns all scroll, path and pointer effects. It does not own business data. Static CSS is the fallback; enhanced desktop selectors apply only once the controller is ready.
+`PortfolioPage` and `WorkShowcase` compose the homepage. `PortfolioShell` adds motion without owning project data. The shared project route uses server rendering, next/image, individual metadata, and next-project navigation.
 
-## Contact and deployment
+Identity, copy, contact details, and optional social links are centralized in `src/data/site.ts`. Styles retain the original tokens. No UI framework, database, authentication, review storage, or new runtime dependency was introduced.
 
-Direct email links work without backend infrastructure. Contact links are a reusable component that can later be replaced by a contact route/form with a server handler. No secrets, tracking, cookies, invented address or domain. Deploy with a Next.js-compatible Node host; set SITE_URL to the real HTTPS origin for canonical metadata and sitemap. Add real legal/business details separately when supplied.
+## Verification boundary
 
-## Dependencies
-
-Next.js + React + TypeScript for routing, server rendering, static project pages and metadata; GSAP/ScrollTrigger for a single reversible timeline; self-hosted Instrument Sans and IBM Plex Mono font packages; ESLint for source checks; Playwright and axe for development-only browser and accessibility verification. No UI framework, icon pack, motion duplication or WebGL.
+The real collection is empty. Browser tests cover it through the production build and exercise published content through an isolated local fixture app created by `scripts/fixture-server.mjs`. Synthetic fixtures are under tests, never production data. See QA_REPORT.md for actual results.

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
-import { site } from "@/data/site";
-export const alt = "Good ideas. Better made. A creative digital studio.";
+import { site, copy } from "@/data/site";
+export const alt = `${site.name} — ${copy.social.lines.join(" ")}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function OpenGraphImage() {
@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
         }}
       >
         <span>{site.name}</span>
-        <span style={{ fontSize: 18 }}>Creative digital studio</span>
+        <span style={{ fontSize: 18 }}>{copy.social.label}</span>
       </div>
       <div
         style={{
@@ -36,8 +36,8 @@ export default function OpenGraphImage() {
           lineHeight: 1,
         }}
       >
-        <span>Good ideas.</span>
-        <span style={{ marginLeft: 150 }}>Better made.</span>
+        <span>{copy.social.lines[0]}</span>
+        <span style={{ marginLeft: 150 }}>{copy.social.lines[1]}</span>
       </div>
       <div
         style={{
@@ -48,9 +48,9 @@ export default function OpenGraphImage() {
           fontSize: 20,
         }}
       >
-        <span>Web / Automation / Interaction</span>
+        <span>{copy.social.disciplines}</span>
         <span style={{ background: "#d9f76a", padding: "8px 16px" }}>
-          For real businesses.
+          {copy.social.note}
         </span>
       </div>
     </div>,

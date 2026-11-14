@@ -1,40 +1,17 @@
-export type ProjectImage = {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  caption?: string;
-  kind?: "desktop" | "mobile" | "detail";
-};
+import { existsSync } from "node:fs";
+import path from "node:path";
+import content from "./projects.json";
+import { parseProjects } from "../lib/project-content";
 
-export type Project = {
-  id: string;
-  slug: string;
-  title: string;
-  client: string;
-  industry: string;
-  year: number;
-  summary: string;
-  services: string[];
-  coverImage: ProjectImage;
-  gallery: ProjectImage[];
-  challenge: string;
-  approach?: string;
-  solution: string;
-  results?: { label: string; value: string; context?: string }[];
-  website?: string;
-  status: "draft" | "in-progress" | "completed";
-  featured: boolean;
-};
+export type { Project, ProjectImage } from "../lib/project-content";
+export const publishedProjects = parseProjects(content);
 
-// Publish only verified, completed work. See README for the content contract.
-export const projects: Project[] = [];
-
-export const completedProjects = projects.filter(
-  (project) => project.status === "completed",
-);
-export const featuredProjects = completedProjects.filter(
-  (project) => project.featured,
-);
+// Fail the build rather than publishing broken media.
+for (const project of publishedProjects) {
+  for (const image of [project.coverImage, ...project.gallery]) {
+    if (!existsSync(path.join(process.cwd(), "public", image.src)))
+      throw new Error(`Project content: ${project.slug} is missing public${image.src}`);
+  }
+}
 export const getProject = (slug: string) =>
-  completedProjects.find((project) => project.slug === slug);
+  publishedProjects.find((project) => project.slug === slug);

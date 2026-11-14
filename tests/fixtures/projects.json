@@ -1,0 +1,120 @@
+[
+  {
+    "slug": "synthetic-older",
+    "status": "published",
+    "title": "Synthetic older game",
+    "category": "2d-games",
+    "publishedAt": "2026-11-10",
+    "summary": "Synthetic test fixture. This is not a real portfolio project.",
+    "technologies": [
+      "TypeScript"
+    ],
+    "challenge": "Exercise the project page using isolated test data.",
+    "approach": "Verify navigation and accessible links without publishing this fixture.",
+    "solution": "A clearly labeled fixture used only by the local test server.",
+    "coverImage": {
+      "src": "/projects/synthetic-older/fixture.webp",
+      "alt": "Synthetic green rectangle for testing image layout",
+      "width": 640,
+      "height": 400
+    },
+    "gallery": [
+      {
+        "src": "/projects/synthetic-older/fixture.webp",
+        "alt": "Synthetic test image in a mobile composition",
+        "width": 640,
+        "height": 400,
+        "kind": "mobile",
+        "caption": "Test fixture only."
+      }
+    ],
+    "links": {
+      "demo": "https://example.com/synthetic-demo",
+      "github": "https://github.com/example/synthetic-fixture",
+      "linkedin": "https://www.linkedin.com/posts/synthetic-fixture",
+      "feedback": "https://example.com/synthetic-feedback"
+    }
+  },
+  {
+    "slug": "synthetic-ai",
+    "status": "published",
+    "title": "Synthetic AI fixture",
+    "category": "ai",
+    "publishedAt": "2026-11-11",
+    "summary": "Synthetic test fixture. This is not a real portfolio project.",
+    "technologies": [
+      "TypeScript"
+    ],
+    "challenge": "Exercise the project page using isolated test data.",
+    "approach": "Verify navigation and accessible links without publishing this fixture.",
+    "solution": "A clearly labeled fixture used only by the local test server.",
+    "coverImage": {
+      "src": "/projects/synthetic-ai/fixture.webp",
+      "alt": "Synthetic green rectangle for testing image layout",
+      "width": 640,
+      "height": 400
+    },
+    "gallery": [
+      {
+        "src": "/projects/synthetic-ai/fixture.webp",
+        "alt": "Synthetic test image in a mobile composition",
+        "width": 640,
+        "height": 400,
+        "kind": "mobile",
+        "caption": "Test fixture only."
+      }
+    ],
+    "links": {
+      "demo": "https://example.com/synthetic-demo",
+      "github": "https://github.com/example/synthetic-fixture",
+      "linkedin": "https://www.linkedin.com/posts/synthetic-fixture",
+      "feedback": "https://example.com/synthetic-feedback"
+    }
+  },
+  {
+    "slug": "synthetic-newer",
+    "status": "published",
+    "title": "Synthetic newer game",
+    "category": "2d-games",
+    "publishedAt": "2026-11-12",
+    "summary": "Synthetic test fixture. This is not a real portfolio project.",
+    "technologies": [
+      "TypeScript"
+    ],
+    "challenge": "Exercise the project page using isolated test data.",
+    "approach": "Verify navigation and accessible links without publishing this fixture.",
+    "solution": "A clearly labeled fixture used only by the local test server.",
+    "coverImage": {
+      "src": "/projects/synthetic-newer/fixture.webp",
+      "alt": "Synthetic green rectangle for testing image layout",
+      "width": 640,
+      "height": 400
+    },
+    "gallery": [
+      {
+        "src": "/projects/synthetic-newer/fixture.webp",
+        "alt": "Synthetic test image in a mobile composition",
+        "width": 640,
+        "height": 400,
+        "kind": "mobile",
+        "caption": "Test fixture only."
+      }
+    ],
+    "links": {
+      "demo": "https://example.com/synthetic-demo",
+      "github": "https://github.com/example/synthetic-fixture",
+      "linkedin": "https://www.linkedin.com/posts/synthetic-fixture",
+      "feedback": "https://example.com/synthetic-feedback"
+    }
+  },
+  {
+    "slug": "synthetic-draft",
+    "status": "draft",
+    "title": "PRIVATE DRAFT SENTINEL"
+  },
+  {
+    "slug": "synthetic-progress",
+    "status": "in-progress",
+    "title": "PRIVATE PROGRESS SENTINEL"
+  }
+]

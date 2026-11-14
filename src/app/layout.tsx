@@ -33,12 +33,12 @@ const plex = localFont({
 export const metadata: Metadata = {
   metadataBase: siteUrl ?? new URL("http://localhost:3000"),
   title: {
-    default: `${site.name} — Independent digital studio`,
+    default: site.name,
     template: `%s — ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
-  authors: site.founders.map((founder) => ({ name: founder.name })),
+  authors: [{ name: site.owner.name }],
   ...(siteUrl ? { alternates: { canonical: "/" } } : {}),
   openGraph: {
     type: "website",
