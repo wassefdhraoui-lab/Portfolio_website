@@ -14,6 +14,7 @@ import { getSiteUrl } from "@/lib/metadata";
 import { Identity } from "@/components/Identity";
 import { Arrow } from "@/components/Arrow";
 import { ContactLinks } from "@/components/ContactLinks";
+import { EmbeddedGame } from "@/components/EmbeddedGame";
 
 export function generateStaticParams() {
   return publishedProjects.map((project) => ({ slug: project.slug }));
@@ -74,6 +75,7 @@ function CaseImage({
         alt={image.alt}
         width={image.width}
         height={image.height}
+        style={{ maxWidth: image.width }}
         sizes={
           image.kind === "mobile"
             ? "(max-width: 600px) 90vw, 430px"
@@ -131,26 +133,31 @@ export default async function ProjectPage({
           </div>}
         </dl>
         <nav className="project-links" aria-label={copy.project.links}>
-          {Object.entries(projectLinkLabels).map(([key, label]) => (
-            <a key={key} className="text-link" href={project.links[key as keyof typeof projectLinkLabels]} target="_blank" rel="noopener noreferrer" aria-describedby="project-link-hint">
-              {label}<Arrow diagonal />
-            </a>
-          ))}
+          {Object.entries(projectLinkLabels).map(([key, label]) => {
+            const href = project.links[key as keyof typeof projectLinkLabels];
+            if (!href) return null;
+            return (
+              <a key={key} className="text-link" href={href} target="_blank" rel="noopener noreferrer" aria-describedby="project-link-hint">
+                {key === "demo" ? project.demoLabel ?? label : label}<Arrow diagonal />
+              </a>
+            );
+          })}
         </nav>
         <p className="mono muted project-link-hint" id="project-link-hint">{copy.project.newTab}</p>
+        {project.embedDemo && project.links.demo && <EmbeddedGame src={project.links.demo} title={project.title} />}
         <CaseImage image={project.coverImage} preload />
         <section className="case-text">
-          <h2>{copy.project.challenge}</h2>
+          <h2>{project.sectionTitles?.challenge ?? copy.project.challenge}</h2>
           <p>{project.challenge}</p>
         </section>
         {project.approach && (
           <section className="case-text">
-            <h2>{copy.project.approach}</h2>
+            <h2>{project.sectionTitles?.approach ?? copy.project.approach}</h2>
             <p>{project.approach}</p>
           </section>
         )}
         <section className="case-text">
-          <h2>{copy.project.solution}</h2>
+          <h2>{project.sectionTitles?.solution ?? copy.project.solution}</h2>
           <p>{project.solution}</p>
         </section>
         {project.gallery.map((image) => (

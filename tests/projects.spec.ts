@@ -85,7 +85,7 @@ test.describe("isolated published fixtures", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const staticPage = await context.newPage();
     await staticPage.goto("http://127.0.0.1:3101/");
-    await staticPage.getByRole("link", { name: "Explore project: Synthetic newer game", exact: true }).click();
+    await staticPage.getByRole("link", { name: /^Synthetic newer game/ }).click();
     await expect(staticPage.locator(".project-links a")).toHaveCount(4);
     await context.close();
   });

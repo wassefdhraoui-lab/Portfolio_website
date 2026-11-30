@@ -42,25 +42,34 @@ export function WorkShowcase() {
               <h3 id={`category-${category.id}`} tabIndex={-1} className="category-heading">{category.label}</h3>
               {projects.length === 0 ? <p className="category-empty">{copy.work.categoryEmpty}</p> : (
                 <div className="project-sequence">
-                  {projects.map((project) => (
-                    <article className="portfolio-project" id={`work-${project.slug}`} key={project.slug}>
-                      <Link className="portfolio-image" href={`/work/${project.slug}`} data-reactive aria-label={`${copy.work.explore}: ${project.title}`}>
-                        <div data-motion-target>
-                          <Image src={project.coverImage.src} alt={project.coverImage.alt} width={project.coverImage.width} height={project.coverImage.height} sizes="(max-width: 900px) 92vw, 88vw" />
-                        </div>
-                        <span className="project-open mono">{copy.work.explore} ↗</span>
-                      </Link>
-                      <div className="portfolio-caption">
-                        <span className="mono" aria-hidden="true">↗</span>
-                        <div>
-                          <Link href={`/work/${project.slug}`}><h4>{project.title}</h4></Link>
-                          <p>{project.summary}</p>
-                          <p className="mono"><time dateTime={project.publishedAt}>{project.publishedAt}</time></p>
-                        </div>
-                        <span className="mono">{project.technologies.join(" / ")}</span>
-                      </div>
-                    </article>
-                  ))}
+                  {projects.map((project) => {
+                    const title = project.listingTitle ?? project.title;
+                    return (
+                      <article className="portfolio-project" key={project.slug}>
+                        <Link className="project-row" id={`work-${project.slug}`} href={`/work/${project.slug}`}>
+                          <div>
+                            <h4>{title}</h4>
+                            <p>{project.listingSubtitle ?? project.summary}</p>
+                          </div>
+                          <span className="project-row-action">
+                            {project.category === "services" ? "View case study" : "View project"}
+                            <span aria-hidden="true"> ↗</span>
+                          </span>
+                        </Link>
+                        <figure className="project-preview">
+                          <Image
+                            src={project.coverImage.src}
+                            alt={project.coverImage.alt}
+                            width={project.coverImage.width}
+                            height={project.coverImage.height}
+                            sizes="(max-width: 480px) 90vw, (max-width: 739px) 420px, 360px"
+                            loading="eager"
+                          />
+                          <figcaption>{title}</figcaption>
+                        </figure>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </section>

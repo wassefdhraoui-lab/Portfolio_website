@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "slug": "gravity-flip",
+    "status": "published",
+    "title": "Gravity Flip",
+    "category": "2d-games",
+    "publishedAt": "2026-11-30",
+    "listingSubtitle": "Browser arcade game",
+    "summary": "A fast-paced browser arcade game where you flip gravity to stay on the track.",
+    "technologies": ["JavaScript", "Canvas", "Web Audio"],
+    "sectionTitles": { "challenge": "The game", "approach": "Checkpoints", "solution": "How to play" },
+    "challenge": "Dodge spikes, collect orbs, and survive as the track speeds up.",
+    "approach": "After a crash, resume from your last checkpoint at the speed you had when you saved it. You get a short stretch of clear track before the obstacles return.",
+    "solution": "Press Space, click, or tap the track to flip gravity between the floor and ceiling.",
+    "coverImage": {
+      "src": "/projects/gravity-flip/cover.webp",
+      "alt": "Gravity Flip artwork with neon cubes racing through a cosmic track",
+      "width": 1490,
+      "height": 704
+    },
+    "demoLabel": "Play in a new tab",
+    "embedDemo": true,
+    "links": {
+      "demo": "https://wassefdhraoui-lab.github.io/Gravity_flipper/",
+      "github": "https://github.com/wassefdhraoui-lab/Gravity_flipper"
+    }
+  },
+  {
+    "slug": "ld-connect-website",
+    "status": "published",
+    "title": "LD Connect website",
+    "category": "websites",
+    "publishedAt": "2026-11-30",
+    "listingSubtitle": "Fibre optics, networking, and electronic security",
+    "summary": "A French-language business website for LD Connect, a fibre-optic, networking, and electronic security company in Nice.",
+    "technologies": ["Astro", "TypeScript"],
+    "sectionTitles": { "challenge": "Browse services", "solution": "Request a quote" },
+    "challenge": "Visitors can use the Expertises menu or the homepage to explore fibre installation, network cabling, video surveillance, alarms, and maintenance.",
+    "solution": "The Demander un devis button opens the contact form, where visitors can describe their project and attach supporting files for the team to review.",
+    "coverImage": {
+      "src": "/projects/ld-connect-website/cover.webp",
+      "alt": "LD Connect’s French homepage with service navigation and a quote request button",
+      "width": 1432,
+      "height": 783
+    },
+    "links": {
+      "github": "https://github.com/wassefdhraoui-lab/ldconnect-v2"
+    }
+  },
+  {
+    "slug": "ld-connect-automation",
+    "status": "published",
+    "title": "LD Connect",
+    "listingTitle": "Automation",
+    "listingSubtitle": "LD Connect",
+    "category": "services",
+    "publishedAt": "2026-11-30",
+    "summary": "An automation case study on organizing website enquiries and their attachments.",
+    "technologies": ["Google Apps Script", "Google Sheets", "Google Drive"],
+    "sectionTitles": { "challenge": "The problem", "approach": "The workflow", "solution": "The result" },
+    "challenge": "LD Connect needed a way to track website enquiries by month and keep any supporting files with the right request.",
+    "approach": "After the mail server accepts a website enquiry, a background worker sends it to Google Apps Script. The script creates or reuses the monthly Google Sheet in Drive and records the enquiry in one row. If the enquiry includes files, the workflow saves them in a private folder for that request under the same month and links the folder from the row.",
+    "solution": "The workflow gives the team a monthly record with attachments accessible from the corresponding enquiry. A retry uses the original request ID to find the existing row and resume any missing uploads, preserving edits the team has already made.",
+    "coverImage": {
+      "src": "/projects/ld-connect-automation/cover.webp",
+      "alt": "Automation illustration of robotic arms organizing information on a screen",
+      "width": 540,
+      "height": 532
+    },
+    "links": {
+      "github": "https://github.com/wassefdhraoui-lab/Automated-Data-organization"
+    }
+  }
+]

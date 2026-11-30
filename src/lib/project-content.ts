@@ -20,6 +20,8 @@ export type Project = {
   slug: string;
   status: "published";
   title: string;
+  listingTitle?: string;
+  listingSubtitle?: string;
   category: Category;
   publishedAt: string;
   summary: string;
@@ -27,9 +29,12 @@ export type Project = {
   challenge: string;
   solution: string;
   approach?: string;
+  sectionTitles?: Partial<Record<"challenge" | "approach" | "solution", string>>;
   coverImage: ProjectImage;
   gallery: ProjectImage[];
-  links: Record<keyof typeof projectLinkLabels, string>;
+  links: { github: string } & Partial<Record<"demo" | "linkedin" | "feedback", string>>;
+  demoLabel?: string;
+  embedDemo?: boolean;
 };
 
 type RecordValue = Record<string, unknown>;
@@ -86,6 +91,10 @@ function destination(value: unknown, field: string) {
   return href;
 }
 
+function optionalDestination(value: unknown, field: string) {
+  return value === undefined ? undefined : destination(value, field);
+}
+
 // Validate all identities, but only require complete content when publishing.
 // Draft content is never returned to pages or serialized into their HTML.
 export function parseProjects(value: unknown): Project[] {
@@ -111,6 +120,14 @@ export function parseProjects(value: unknown): Project[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt) || Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== publishedAt)
       fail(field("publishedAt"), "must be a valid YYYY-MM-DD date.");
     const links = record(data.links, field("links"));
+    const demo = optionalDestination(links.demo, field("links.demo"));
+    if (data.embedDemo !== undefined && typeof data.embedDemo !== "boolean")
+      fail(field("embedDemo"), "must be a boolean.");
+    if ((data.embedDemo || data.demoLabel !== undefined) && !demo)
+      fail(field("links.demo"), "is required for a demo label or embed.");
+    const sectionTitles = data.sectionTitles === undefined
+      ? undefined
+      : record(data.sectionTitles, field("sectionTitles"));
     const technologies = data.technologies ?? [];
     if (!Array.isArray(technologies)) fail(field("technologies"), "must be an array of text labels.");
     const gallery = data.gallery ?? [];
@@ -119,6 +136,8 @@ export function parseProjects(value: unknown): Project[] {
       slug,
       status: "published",
       title: text(data.title, field("title")),
+      listingTitle: optionalText(data.listingTitle, field("listingTitle")),
+      listingSubtitle: optionalText(data.listingSubtitle, field("listingSubtitle")),
       category: data.category as Category,
       publishedAt,
       summary: text(data.summary, field("summary")),
@@ -126,14 +145,21 @@ export function parseProjects(value: unknown): Project[] {
       challenge: text(data.challenge, field("challenge")),
       solution: text(data.solution, field("solution")),
       approach: optionalText(data.approach, field("approach")),
+      sectionTitles: sectionTitles && {
+        challenge: optionalText(sectionTitles.challenge, field("sectionTitles.challenge")),
+        approach: optionalText(sectionTitles.approach, field("sectionTitles.approach")),
+        solution: optionalText(sectionTitles.solution, field("sectionTitles.solution")),
+      },
       coverImage: image(data.coverImage, field("coverImage"), slug),
       gallery: gallery.map((item, i) => image(item, field(`gallery[${i}]`), slug)),
       links: {
-        demo: destination(links.demo, field("links.demo")),
+        demo,
         github: destination(links.github, field("links.github")),
-        linkedin: destination(links.linkedin, field("links.linkedin")),
-        feedback: destination(links.feedback, field("links.feedback")),
+        linkedin: optionalDestination(links.linkedin, field("links.linkedin")),
+        feedback: optionalDestination(links.feedback, field("links.feedback")),
       },
+      demoLabel: optionalText(data.demoLabel, field("demoLabel")),
+      embedDemo: data.embedDemo,
     });
   }
   return published.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));

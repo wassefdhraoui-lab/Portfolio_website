@@ -44,7 +44,6 @@ export const copy = {
       contact: "Say hello",
     },
     categoryEmpty: "No projects published in this category yet.",
-    explore: "Explore project",
   },
   about: {
     kicker: "02 / About",

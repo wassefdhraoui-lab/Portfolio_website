@@ -2,6 +2,8 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { categories } from "../src/data/categories";
 
+const projectTitles = ["Gravity Flip", "LD Connect website", "Automation"];
+
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
@@ -9,7 +11,7 @@ for (const viewport of [
   { width: 768, height: 1024 },
   { width: 390, height: 844 },
 ]) {
-  test(`empty portfolio at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+  test(`portfolio at ${viewport.width}×${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -20,8 +22,15 @@ for (const viewport of [
     await expect(page.locator(".site-header .identity")).toHaveText("Wassef's Portfolio");
     await expect(page.locator("h1")).toHaveCount(1);
     await page.screenshot({ path: `qa-artifacts/portfolio-hero-${viewport.width}.png` });
-    await expect(page.locator(".portfolio-project")).toHaveCount(0);
-    await expect(page.getByText("No projects published yet.", { exact: false })).toBeVisible();
+    await expect(page.locator(".project-row h4")).toHaveText(projectTitles);
+    if (viewport.width < 740) {
+      for (const project of await page.locator(".portfolio-project").all()) {
+        const row = project.locator(".project-row");
+        const preview = project.locator(".project-preview");
+        await expect(preview).toBeVisible();
+        expect((await preview.boundingBox())!.y).toBeGreaterThanOrEqual((await row.boundingBox())!.y + (await row.boundingBox())!.height);
+      }
+    }
     for (const id of ["work", "about", "contact"]) {
       await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView());
       await expect(page.locator(`#${id} h2`).first()).toBeInViewport();
@@ -35,7 +44,7 @@ for (const viewport of [
   });
 }
 
-test("keyboard category links reach every empty category", async ({ page }) => {
+test("keyboard category links reach every category", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
@@ -47,8 +56,31 @@ test("keyboard category links reach every empty category", async ({ page }) => {
     const heading = page.locator(`#category-${category.id}`);
     await expect(heading).toBeInViewport();
     await expect(heading).toBeFocused();
-    await expect(heading.locator("..")).toContainText("No projects published in this category yet.");
   }
+});
+
+test("desktop project rows preview on hover and Tab without moving the next category", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#work");
+  const project = page.locator(".portfolio-project").first();
+  const row = project.locator(".project-row");
+  const preview = project.locator(".project-preview");
+  const nextHeading = page.locator("#category-3d-games");
+  const documentOffset = () => nextHeading.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const position = await documentOffset();
+  await expect(preview).toBeHidden();
+  await row.hover();
+  await expect(preview).toBeVisible();
+  expect(await documentOffset()).toBe(position);
+  await page.mouse.move(0, 0);
+  await expect(preview).toBeHidden();
+  await page.locator("#category-2d-games").focus();
+  await page.keyboard.press("Tab");
+  await expect(row).toBeFocused();
+  await expect(preview).toBeVisible();
+  expect(await documentOffset()).toBe(position);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Gravity Flip" })).toBeVisible();
 });
 
 test("pointer response and native scroll are preserved", async ({ page }) => {
@@ -66,10 +98,6 @@ test("pointer response and native scroll are preserved", async ({ page }) => {
   const navBox = (await nav.boundingBox())!;
   await page.mouse.move(navBox.x + navBox.width * .85, navBox.y + navBox.height * .6);
   await expect.poll(() => nav.locator("[data-motion-target]").evaluate(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41))).toBeGreaterThan(.5);
-  await page.locator(".work-in-progress").scrollIntoViewIfNeeded();
-  const workBox = (await page.locator(".work-in-progress").boundingBox())!;
-  await page.mouse.move(workBox.x + workBox.width * .7, workBox.y + workBox.height * .3);
-  await expect.poll(() => page.locator(".work-proof").evaluate(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41))).toBeGreaterThan(1);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await expect(page.locator(".site-footer")).toBeInViewport();
   await page.evaluate(() => scrollTo(0, 0));
@@ -86,7 +114,8 @@ test("reduced motion, accessible semantics, and no-JavaScript browsing", async (
   await staticPage.goto("http://127.0.0.1:3000/");
   await staticPage.locator('.category-nav a[href="#category-ai"]').click();
   await expect(staticPage.locator("#category-ai")).toBeInViewport();
-  await expect(staticPage.locator(".category-empty")).toHaveCount(6);
+  await expect(staticPage.locator(".category-empty")).toHaveCount(3);
+  await expect(staticPage.locator(".project-row h4")).toHaveText(projectTitles);
   await context.close();
 });
 

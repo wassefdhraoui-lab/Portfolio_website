@@ -2,7 +2,7 @@
 
 A personal project portfolio built with Next.js, React, TypeScript, and GSAP. The original paper/ink/lime palette, self-hosted Instrument Sans and IBM Plex Mono, editorial layouts, native scrolling, and pointer interactions are preserved.
 
-Projects are grouped into 2D games, 3D games, websites, tools, services, and AI. Each published project has its own page with demo, GitHub, LinkedIn-post, and feedback links. The production collection starts empty.
+Projects are grouped into 2D games, 3D games, websites, tools, services, and AI. Each published project has a detail page with a GitHub link and any available demo, LinkedIn post, and feedback links.
 
 ## Run
 
@@ -19,7 +19,7 @@ Open http://localhost:3000. For production, run `npm run build` and `npm run sta
 
 1. Put real WebP/AVIF images in `public/projects/<slug>/`. Use filenames without spaces. Record their actual dimensions and meaningful alt text.
 2. Add an object to the array in `src/data/projects.json`. Start with `{"slug":"your-project","status":"draft"}` and fill in the fields below.
-3. Supply all four real links: a live demo, GitHub repository, LinkedIn post, and a page where visitors can submit feedback. A GitHub discussion/issue page or an existing form can be the feedback destination; this site does not collect or store reviews.
+3. Supply the GitHub repository URL. Add demo, LinkedIn post, and feedback URLs when available. A GitHub discussion or an existing form can serve as the feedback destination.
 4. Set `status` to `published` when the entry is complete and ready. Run lint, typecheck, and build. Incomplete published entries, duplicate slugs, invalid URLs, and missing images fail validation.
 5. Preview the page locally, then rebuild and deploy through your hosting workflow. There are no component or routing changes to make for each new project.
 
@@ -46,17 +46,17 @@ The following is a **blank authoring template**, not a project to publish. Repla
   "gallery": [],
   "links": {
     "demo": "",
-    "github": "",
-    "linkedin": "",
-    "feedback": ""
+    "github": ""
   }
 }
 ```
 
 - Category IDs: `2d-games`, `3d-games`, `websites`, `tools`, `services`, `ai`. Services is a project category, not a sales offering.
 - Status: `draft`, `in-progress`, or `published`. Drafts only need a unique, lowercase, hyphen-separated slug and status; their other fields may be incomplete.
-- Published entries require title, category, publication date, summary, challenge, solution, cover image, and all four links.
+- Published entries require title, category, publication date, summary, challenge, solution, cover image, and a GitHub link.
 - `approach` is optional: remove it when unused. `technologies` and `gallery` may be omitted or empty arrays.
+- Use `listingTitle` and `listingSubtitle` to customize the project row. Use `sectionTitles` to set the detail headings for `challenge`, `approach`, or `solution`.
+- When a `demo` URL is available, `demoLabel` can customize its link text. Set `embedDemo` to `true` for a game that supports framing and should also have an on-demand in-page player.
 - Gallery entries use the same image fields as the cover. Optional `caption` adds context; `kind: "mobile"` uses a narrow layout. Omit empty optional text fields.
 - Use real positive image dimensions. Build validation checks the metadata shape and that files exist; it does not determine whether the supplied dimensions or claims are factually correct.
 - Links must be absolute HTTP(S) URLs without credentials. HTTPS is recommended. You must check that the destinations exist and allow visitors to try/read/respond.
