@@ -8,15 +8,20 @@
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint src tests next.config.ts",
     "typecheck": "tsc --noEmit",
+    "admin:preview": "node scripts/admin-local.mjs",
+    "admin:credentials": "node scripts/admin-local.mjs --production-credentials",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource/ibm-plex-mono": "5.3.0",
+    "@vercel/blob": "2.9.0",
     "gsap": "3.15.0",
     "next": "16.3.5",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1",
+    "sharp": "0.35.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

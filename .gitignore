@@ -19,6 +19,7 @@ qa-artifacts/
 .vscode/
 .idea/
 .vercel/
+.portfolio-admin/
 .DS_Store
 Thumbs.db
 *.pem

@@ -3,6 +3,8 @@ import { PortfolioPage } from "@/experience/PortfolioPage";
 import { site } from "@/data/site";
 import { getSiteUrl } from "@/lib/metadata";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   const siteUrl = getSiteUrl();
   return (

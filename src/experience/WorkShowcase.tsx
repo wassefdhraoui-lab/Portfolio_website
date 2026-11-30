@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { publishedProjects } from "@/data/projects";
+import { getPublishedProjects } from "@/lib/project-store";
+import { projectMediaPrefix } from "@/lib/project-content";
 import { categories } from "@/data/categories";
 import { copy, conversationHref } from "@/data/site";
 
-export function WorkShowcase() {
+export async function WorkShowcase() {
+  const publishedProjects = await getPublishedProjects();
   return (
     <section id="work" className="work-section" aria-labelledby="work-heading">
       <div className="section-kicker">
@@ -64,6 +66,7 @@ export function WorkShowcase() {
                             height={project.coverImage.height}
                             sizes="(max-width: 480px) 90vw, (max-width: 739px) 420px, 360px"
                             loading="eager"
+                            unoptimized={project.coverImage.src.startsWith(projectMediaPrefix)}
                           />
                           <figcaption>{title}</figcaption>
                         </figure>

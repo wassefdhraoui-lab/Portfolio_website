@@ -18,7 +18,7 @@ export function EmbeddedGame({ src, title }: { src: string; title: string }) {
         {open ? "Close embedded game" : "Play here"}
       </button>
       <div id={playerId} hidden={!open}>
-        {open && <iframe src={src} title={`Play ${title}`} />}
+        {open && <iframe src={src} title={`Play ${title}`} referrerPolicy="no-referrer" />}
       </div>
     </div>
   );

@@ -15,10 +15,26 @@ npm run dev
 
 Open http://localhost:3000. For production, run `npm run build` and `npm run start`.
 
-## Add a project — data and images only
+## Manage projects in `/admin`
+
+Run `npm run admin:preview` and open `http://127.0.0.1:3010/admin`. The preview binds to loopback and keeps its projects and uploads in `.portfolio-admin/preview/data`. Open `.portfolio-admin/preview/owner-password.txt` locally to sign in. The script reuses this password and data across restarts. Stop the preview with Ctrl+C.
+
+Use **Save draft** or **Save and preview** to keep an entry private. **Publish** makes it visible on the homepage and its detail page. Changes to a published entry remain in a separate draft until you publish them. **Unpublish** removes the public page and retains the draft. Upload JPEG, PNG, or WebP thumbnails up to 3 MB and supply alt text. Use a frameable HTTPS URL for a game embed. The regular live URL remains available as a direct link.
+
+### Enable production storage and sign-in
+
+1. In the existing Vercel portfolio project, create or connect a **private** Vercel Blob store after approving the service. Add its read-write token to the Production environment as `BLOB_READ_WRITE_TOKEN` if linking the store has not added it. Use a separate store and credentials for any Vercel Preview environment you enable.
+2. Run `npm run admin:credentials` locally. Add the two entries from `.portfolio-admin/production/vercel.env` to the project's Production environment as server-only variables. Save the contents of `.portfolio-admin/production/owner-password.txt` in your password manager. It is the generated owner password. Keep the environment file and password out of Git and chat. Rotating the hash or session key signs out existing sessions.
+3. Deploy the approved commit through the existing Vercel Git integration. When the store is empty, the three bundled projects are available in the editor as published entries. The first admin save initializes the store with all three. Later changes are read from the store without a deployment.
+
+The app reads and writes the private store on the server. It serves a thumbnail to signed-out visitors only while a published entry references it. Older image bytes are retained privately in storage when replaced. Copies already downloaded while an entry was public can persist outside the app.
+
+## Bundled seed projects
+
+Use `/admin` for day-to-day changes. The seed data in `src/data/projects.json` is used when no stored catalog exists. Existing seed images are bundled in `src/data/project-images` and served through the same access-checked media route as uploads.
 
 1. Put real WebP/AVIF images in `public/projects/<slug>/`. Use filenames without spaces. Record their actual dimensions and meaningful alt text.
-2. Add an object to the array in `src/data/projects.json`. Start with `{"slug":"your-project","status":"draft"}` and fill in the fields below.
+2. Add a seed object to the array in `src/data/projects.json` using the fields below. Save private drafts in `/admin`.
 3. Supply the GitHub repository URL. Add demo, LinkedIn post, and feedback URLs when available. A GitHub discussion or an existing form can serve as the feedback destination.
 4. Set `status` to `published` when the entry is complete and ready. Run lint, typecheck, and build. Incomplete published entries, duplicate slugs, invalid URLs, and missing images fail validation.
 5. Preview the page locally, then rebuild and deploy through your hosting workflow. There are no component or routing changes to make for each new project.
@@ -99,4 +115,4 @@ Deploy only this application directory to a Next.js-compatible Node host. Instal
 
 Set `SITE_URL` to your real HTTPS origin **before building**. It enables canonical URLs, the sitemap, and ProfilePage/Person structured data. Without it, no domain is invented; the sitemap is empty and local social metadata uses localhost. See `.env.example`.
 
-No database, API keys, account system, tracking, or external font provider is required. Deployment is a separate operation. Adding data locally does not automatically update a hosted site.
+The bundled portfolio works without configured admin storage. Publishing locally updates the local preview. Publishing in the configured production admin updates the live catalog.

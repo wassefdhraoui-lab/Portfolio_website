@@ -13,7 +13,7 @@
     "approach": "After a crash, resume from your last checkpoint at the speed you had when you saved it. You get a short stretch of clear track before the obstacles return.",
     "solution": "Press Space, click, or tap the track to flip gravity between the floor and ceiling.",
     "coverImage": {
-      "src": "/projects/gravity-flip/cover.webp",
+      "src": "/api/project-media/7b843968-49bb-4954-a5ad-10e290128bb2.webp",
       "alt": "Gravity Flip artwork with neon cubes racing through a cosmic track",
       "width": 1490,
       "height": 704
@@ -38,12 +38,14 @@
     "challenge": "Visitors can use the Expertises menu or the homepage to explore fibre installation, network cabling, video surveillance, alarms, and maintenance.",
     "solution": "The Demander un devis button opens the contact form, where visitors can describe their project and attach supporting files for the team to review.",
     "coverImage": {
-      "src": "/projects/ld-connect-website/cover.webp",
+      "src": "/api/project-media/9be03876-5682-4685-9c3c-0c9ae6e85d55.webp",
       "alt": "LD Connect’s French homepage with service navigation and a quote request button",
       "width": 1432,
       "height": 783
     },
+    "demoLabel": "Visit website",
     "links": {
+      "demo": "https://ld-connect.fr/",
       "github": "https://github.com/wassefdhraoui-lab/ldconnect-v2"
     }
   },
@@ -62,7 +64,7 @@
     "approach": "After the mail server accepts a website enquiry, a background worker sends it to Google Apps Script. The script creates or reuses the monthly Google Sheet in Drive and records the enquiry in one row. If the enquiry includes files, the workflow saves them in a private folder for that request under the same month and links the folder from the row.",
     "solution": "The workflow gives the team a monthly record with attachments accessible from the corresponding enquiry. A retry uses the original request ID to find the existing row and resume any missing uploads, preserving edits the team has already made.",
     "coverImage": {
-      "src": "/projects/ld-connect-automation/cover.webp",
+      "src": "/api/project-media/6208bff0-6f05-43d1-86da-4513e19491e9.webp",
       "alt": "Automation illustration of robotic arms organizing information on a screen",
       "width": 540,
       "height": 532

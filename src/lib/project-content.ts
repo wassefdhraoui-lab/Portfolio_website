@@ -16,26 +16,37 @@ export const projectLinkLabels = {
   feedback: "Leave a review or feedback",
 } as const;
 
-export type Project = {
+export type ProjectDraft = {
   slug: string;
-  status: "published";
   title: string;
   listingTitle?: string;
   listingSubtitle?: string;
   category: Category;
-  publishedAt: string;
+  publishedAt?: string;
   summary: string;
+  description?: string;
   technologies: string[];
-  challenge: string;
-  solution: string;
+  challenge?: string;
+  solution?: string;
   approach?: string;
   sectionTitles?: Partial<Record<"challenge" | "approach" | "solution", string>>;
-  coverImage: ProjectImage;
+  coverImage?: ProjectImage;
   gallery: ProjectImage[];
-  links: { github: string } & Partial<Record<"demo" | "linkedin" | "feedback", string>>;
+  links: Partial<Record<keyof typeof projectLinkLabels, string>>;
   demoLabel?: string;
   embedDemo?: boolean;
+  embedUrl?: string;
 };
+
+export type Project = ProjectDraft & {
+  status: "published";
+  publishedAt: string;
+  coverImage: ProjectImage;
+  links: ProjectDraft["links"] & { github: string };
+};
+
+export const projectMediaPrefix = "/api/project-media/";
+export const projectMediaName = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.webp$/;
 
 type RecordValue = Record<string, unknown>;
 
@@ -62,10 +73,11 @@ function optionalText(value: unknown, field: string) {
 function image(value: unknown, field: string, slug: string): ProjectImage {
   const data = record(value, field);
   const src = text(data.src, `${field}.src`);
-  if (
-    !src.startsWith(`/projects/${slug}/`) ||
-    !/^\/projects\/[a-z0-9-]+\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(webp|avif)$/.test(src)
-  ) fail(`${field}.src`, `must be a local WebP/AVIF path under /projects/${slug}/ (no spaces or traversal).`);
+  const uploaded = src.startsWith(projectMediaPrefix) && projectMediaName.test(src.slice(projectMediaPrefix.length));
+  const bundled = src.startsWith(`/projects/${slug}/`) &&
+    /^\/projects\/[a-z0-9-]+\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(webp|avif)$/.test(src);
+  if (!uploaded && !bundled)
+    fail(`${field}.src`, `must be an uploaded image or a WebP/AVIF path under /projects/${slug}/.`);
   for (const key of ["width", "height"] as const) {
     if (typeof data[key] !== "number" || !Number.isInteger(data[key]) || data[key] <= 0)
       fail(`${field}.${key}`, "must be a positive integer matching the real image.");
@@ -82,7 +94,7 @@ function image(value: unknown, field: string, slug: string): ProjectImage {
   };
 }
 
-function destination(value: unknown, field: string) {
+export function projectDestination(value: unknown, field: string) {
   const href = text(value, field);
   let url: URL;
   try { url = new URL(href); } catch { return fail(field, "must be an absolute HTTP(S) URL."); }
@@ -92,7 +104,7 @@ function destination(value: unknown, field: string) {
 }
 
 function optionalDestination(value: unknown, field: string) {
-  return value === undefined ? undefined : destination(value, field);
+  return value === undefined ? undefined : projectDestination(value, field);
 }
 
 // Validate all identities, but only require complete content when publishing.
@@ -121,6 +133,9 @@ export function parseProjects(value: unknown): Project[] {
       fail(field("publishedAt"), "must be a valid YYYY-MM-DD date.");
     const links = record(data.links, field("links"));
     const demo = optionalDestination(links.demo, field("links.demo"));
+    const embedUrl = optionalDestination(data.embedUrl, field("embedUrl"));
+    if (embedUrl && new URL(embedUrl).protocol !== "https:")
+      fail(field("embedUrl"), "must use HTTPS.");
     if (data.embedDemo !== undefined && typeof data.embedDemo !== "boolean")
       fail(field("embedDemo"), "must be a boolean.");
     if ((data.embedDemo || data.demoLabel !== undefined) && !demo)
@@ -132,6 +147,7 @@ export function parseProjects(value: unknown): Project[] {
     if (!Array.isArray(technologies)) fail(field("technologies"), "must be an array of text labels.");
     const gallery = data.gallery ?? [];
     if (!Array.isArray(gallery)) fail(field("gallery"), "must be an array of images.");
+    const description = optionalText(data.description, field("description"));
     published.push({
       slug,
       status: "published",
@@ -141,9 +157,10 @@ export function parseProjects(value: unknown): Project[] {
       category: data.category as Category,
       publishedAt,
       summary: text(data.summary, field("summary")),
+      description,
       technologies: technologies.map((item, i) => text(item, field(`technologies[${i}]`))),
-      challenge: text(data.challenge, field("challenge")),
-      solution: text(data.solution, field("solution")),
+      challenge: description ? optionalText(data.challenge, field("challenge")) : text(data.challenge, field("challenge")),
+      solution: description ? optionalText(data.solution, field("solution")) : text(data.solution, field("solution")),
       approach: optionalText(data.approach, field("approach")),
       sectionTitles: sectionTitles && {
         challenge: optionalText(sectionTitles.challenge, field("sectionTitles.challenge")),
@@ -154,12 +171,13 @@ export function parseProjects(value: unknown): Project[] {
       gallery: gallery.map((item, i) => image(item, field(`gallery[${i}]`), slug)),
       links: {
         demo,
-        github: destination(links.github, field("links.github")),
+        github: projectDestination(links.github, field("links.github")),
         linkedin: optionalDestination(links.linkedin, field("links.linkedin")),
         feedback: optionalDestination(links.feedback, field("links.feedback")),
       },
       demoLabel: optionalText(data.demoLabel, field("demoLabel")),
       embedDemo: data.embedDemo,
+      embedUrl,
     });
   }
   return published.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));

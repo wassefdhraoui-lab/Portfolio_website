@@ -1,10 +1,13 @@
 import type { MetadataRoute } from "next";
-import { publishedProjects } from "@/data/projects";
+import { getPublishedProjects } from "@/lib/project-store";
 import { getSiteUrl } from "@/lib/metadata";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = getSiteUrl();
   if (!origin) return [];
+  const publishedProjects = await getPublishedProjects();
   return [
     { url: origin.href, priority: 1 },
     ...publishedProjects.map((project) => ({
