@@ -3,7 +3,9 @@ export const site = {
   description:
     "Explore Wassef Dhraoui's projects in games, websites, tools, services, and AI. Try a demo, explore the code, and share what could be improved.",
   owner: { name: "Wassef Dhraoui", email: "wassefdhraoui@gmail.com" },
-  socialLinks: [] as { label: string; href: string }[],
+  socialLinks: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/wassef-dhraoui-a61004267/" },
+  ],
   contact: { subject: "Hello Wassef — about your portfolio" },
 } as const;
 

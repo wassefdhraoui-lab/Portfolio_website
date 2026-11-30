@@ -37,7 +37,11 @@ for (const viewport of [
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: `qa-artifacts/portfolio-${id}-${viewport.width}.png` });
     }
-    await expect(page.locator("#contact .contact-link")).toHaveAttribute("href", "mailto:wassefdhraoui@gmail.com");
+    const contact = page.locator("#contact .contact-links");
+    await expect(contact.locator('a[href^="mailto:"]')).toHaveAttribute("href", "mailto:wassefdhraoui@gmail.com");
+    const linkedin = contact.getByRole("link", { name: "LinkedIn", exact: true });
+    await expect(linkedin).toBeVisible();
+    await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/wassef-dhraoui-a61004267/");
     await expect(page.locator("body")).not.toContainText(/AZER|Jari|studio|monthly|pricing|Co-founder/i);
     await expect(page.locator('a[href*="azerkahwech"]')).toHaveCount(0);
     expect(errors).toEqual([]);

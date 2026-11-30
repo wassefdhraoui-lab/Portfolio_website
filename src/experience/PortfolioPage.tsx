@@ -98,7 +98,6 @@ export function PortfolioPage() {
           <footer className="site-footer">
             <Identity />
             <span className="mono">{copy.contact.footer}</span>
-            {site.socialLinks.map((link) => <a key={link.href} href={link.href} className="mono" rel="me">{link.label}</a>)}
             <a href="#intro" className="mono">Back to top ↑</a>
           </footer>
         </section>
