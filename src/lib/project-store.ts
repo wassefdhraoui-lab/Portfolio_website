@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { BlobNotFoundError, BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import { cache } from "react";
 import { seedImagePaths, seedProjects } from "@/data/projects";
 import type { Project, ProjectDraft } from "./project-content";
@@ -47,14 +47,24 @@ async function readOptional(file: string) {
   }
 }
 
-function decodeSnapshot(json: string, version: string): Snapshot {
+function decodeSnapshot(json: string, version?: string): Snapshot {
   const document = JSON.parse(json);
   if (document?.schema !== 1 || !Array.isArray(document.entries))
     throw new Error("Unrecognized project storage format.");
   return { entries: document.entries, version };
 }
 
-export async function readProjectSnapshot(): Promise<Snapshot> {
+async function readBlobSnapshotVersion(token: string) {
+  try {
+    const { etag } = await head(snapshotName, { token });
+    if (!etag || etag.startsWith("W/")) throw new Error("Missing strong project storage ETag.");
+    return etag;
+  } catch (error) {
+    if (!(error instanceof BlobNotFoundError)) throw error;
+  }
+}
+
+export async function readProjectSnapshot({ forWrite = false } = {}): Promise<Snapshot> {
   const root = localRoot();
   if (root) {
     const bytes = await readOptional(path.join(root, snapshotName));
@@ -62,9 +72,15 @@ export async function readProjectSnapshot(): Promise<Snapshot> {
   } else {
     const token = blobToken();
     if (token) {
-      const result = await get(snapshotName, { access: "private", token, useCache: false });
-      if (result?.statusCode === 200)
-        return decodeSnapshot(await new Response(result.stream).text(), result.blob.etag);
+      // The write API uses the metadata ETag. Downloads can have a representation ETag.
+      // Read metadata first so a racing write can't give an older body a newer ETag.
+      const version = forWrite ? await readBlobSnapshotVersion(token) : undefined;
+      if (!forWrite || version !== undefined) {
+        const result = await get(snapshotName, { access: "private", token, useCache: false });
+        if (result?.statusCode === 200)
+          return decodeSnapshot(await new Response(result.stream).text(), version);
+        if (forWrite) throw new ProjectConflict();
+      }
     }
   }
   return { entries: seedEntries };
@@ -113,7 +129,7 @@ export async function writeProjectSnapshot(entries: ProjectEntry[], version?: st
   } catch (error) {
     // The first writer creates the object without overwrite permission.
     if (error instanceof BlobPreconditionFailedError ||
-      (version === undefined && (await readProjectSnapshot().catch(() => undefined))?.version))
+      (version === undefined && await readBlobSnapshotVersion(token).catch(() => undefined)))
       throw new ProjectConflict();
     throw error;
   }

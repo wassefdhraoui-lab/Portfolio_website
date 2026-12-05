@@ -39,7 +39,7 @@ export async function saveProject(_state: AdminFormState, form: FormData): Promi
   try {
     const slug = formText(form, "slug", 120);
     const intent = formText(form, "intent", 16);
-    const { entries, version } = await readProjectSnapshot();
+    const { entries, version } = await readProjectSnapshot({ forWrite: true });
     const entry = slug ? entries.find((item) => item.slug === slug) : undefined;
     if (slug && (!entry || entry.revision !== formText(form, "revision", 120))) throw new ProjectConflict();
     const { draft, upload } = await readEditorForm(form, entries, entry);
@@ -65,7 +65,7 @@ export async function unpublishProject(_state: AdminFormState, form: FormData): 
   let slug: string;
   try {
     slug = formText(form, "slug", 120);
-    const { entries, version } = await readProjectSnapshot();
+    const { entries, version } = await readProjectSnapshot({ forWrite: true });
     const entry = entries.find((item) => item.slug === slug);
     if (!entry?.published || entry.revision !== formText(form, "revision", 120)) throw new ProjectConflict();
     await writeProjectSnapshot(entries.map((item) => item.slug === slug
